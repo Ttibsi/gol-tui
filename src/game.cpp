@@ -80,9 +80,11 @@ board_t redraw_board(rawterm::Cursor &c, board_t cells) {
   for (auto &&[pos, alive] : cells) {
     c.move(pos);
     if (alive) {
-      std::cout << rawterm::set_background(" ", rawterm::Colors::orange);
+      std::cout << rawterm::set_background(" ",
+                                           rawterm::Color(0xFF, 0xDD, 0x33));
     } else {
-      std::cout << rawterm::set_background(" ", rawterm::Colors::gray);
+      std::cout << rawterm::set_background(" ",
+                                           rawterm::Color(0x18, 0x18, 0x18));
     }
   }
 
