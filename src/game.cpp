@@ -76,6 +76,8 @@ board_t get_cells(board_t current_cells) {
   return ret;
 }
 
+// TODO: Find a way to ignore cells that aren't changing, this is slowing down
+// rendering
 board_t redraw_board(rawterm::Cursor &c, board_t cells) {
   for (auto &&[pos, alive] : cells) {
     c.move(pos);
