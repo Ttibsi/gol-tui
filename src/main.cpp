@@ -10,7 +10,7 @@
 
 #include "game.h"
 
-int main() {
+int main(int argc, char *argv[]) {
   using namespace std::chrono_literals;
 
   rawterm::enable_raw_mode();
@@ -23,7 +23,13 @@ int main() {
 
   rawterm::set_terminal_background(rawterm::Colors::gray);
 
-  board_t current = generate_initial_cells();
+  std::string filename = "config.json";
+
+  if (argc > 1) {
+    filename = std::string(argv[1]);
+  }
+
+  board_t current = generate_initial_cells(filename);
   board_t next = generate_blank_board();
 
   while (true) {

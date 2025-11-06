@@ -43,10 +43,10 @@ board_t generate_blank_board() {
   return ret;
 }
 
-board_t generate_initial_cells() {
+board_t generate_initial_cells(const std::string &file_name) {
   board_t ret = generate_blank_board();
 
-  std::ifstream f("config.json");
+  std::ifstream f(file_name);
   json data = json::parse(f);
 
   for (auto &&d : data) {
