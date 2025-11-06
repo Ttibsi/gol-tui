@@ -1,4 +1,5 @@
 #include <chrono>
+#include <cmath>
 #include <iostream>
 #include <thread>
 #include <vector>
@@ -20,10 +21,16 @@ int main() {
   rawterm::Cursor::cursor_hide();
   c.reset();
 
-  board_t initial_cells = generate_initial_cells();
+  rawterm::set_terminal_background(rawterm::Colors::gray);
+
+  board_t current = generate_initial_cells();
+  board_t next = generate_blank_board();
 
   while (true) {
-    initial_cells = redraw_board(c, initial_cells);
+    next.clear();
+    compute_next(current, next);
+    current = redraw_board(current, next);
+
     auto k = rawterm::process_keypress();
 
     if (k.has_value()) {
@@ -34,7 +41,7 @@ int main() {
       }
     }
 
-    std::this_thread::sleep_for(1ms);
+    std::this_thread::sleep_for(50ms);
   }
 
   rawterm::exit_alt_screen();

@@ -6,7 +6,9 @@
 
 using board_t = std::unordered_map<rawterm::Pos, bool>;
 
+board_t generate_blank_board();
 board_t generate_initial_cells();
-board_t redraw_board(rawterm::Cursor &, board_t);
+void compute_next(const board_t &, board_t &);
+board_t redraw_board(const board_t &, const board_t &);
 
 #endif // GAME_H
