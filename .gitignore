@@ -1,2 +1,4 @@
-zig-out/
-.zig-cache/
+build/
+.cache/
+core
+iris.log

@@ -1,27 +1,23 @@
 ---
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: v6.0.0
     hooks:
     -   id: check-case-conflict
     -   id: check-merge-conflict
     -   id: check-yaml
     -   id: end-of-file-fixer
-        exclude: "tests/fixture/readonly_file.txt"
     -   id: trailing-whitespace
   - repo: https://github.com/pre-commit/mirrors-clang-format
-    rev: v18.1.6
+    rev: v21.1.5
     hooks:
       - id: clang-format
         exclude: ".json"
-  - repo: local
+  - repo: https://github.com/cmake-lint/cmake-lint
+    rev: 1.4.3
     hooks:
-      - id: zig format
-        name: zig format
-        language: system
-        entry: zig
-        args: [fmt]
-        files: zig
+      - id: cmakelint
+        exclude: "^include/"
   - repo: https://github.com/sco1/brie-commit
     rev: v1.1.0
     hooks:
