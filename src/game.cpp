@@ -1,9 +1,9 @@
-#include <algorithm>
 #include <array>
+#include <chrono>
 #include <fstream>
 #include <iostream>
 #include <sstream>
-#include <vector>
+#include <thread>
 
 #include <nlohmann/json.h>
 #include <rawterm/color.h>
@@ -16,9 +16,10 @@
 using json = nlohmann::json;
 
 static const std::string alive_str =
-    rawterm::set_background(" ", rawterm::Colors::orange);
+    rawterm::set_background(" ", rawterm::Color(0xFF, 0xDD, 0x33));
 static const std::string dead_str =
-    rawterm::set_background(" ", rawterm::Colors::gray);
+    rawterm::set_background(" ", rawterm::Color(0x18, 0x18, 0x18));
+
 static const std::array<rawterm::Pos, 8> relative_cords = {
     rawterm::Pos(-1, -1), rawterm::Pos(-1, 0),  rawterm::Pos(-1, 1),
     rawterm::Pos(0, -1),  rawterm::Pos(0, +1),  rawterm::Pos(+1, -1),
@@ -103,39 +104,64 @@ void compute_next(const board_t &current, board_t &next) {
 }
 
 board_t redraw_board(const board_t &prev_cells, const board_t &next_cells) {
-    // Collect all unique positions from both current and next boards
-    std::unordered_set<rawterm::Pos> all_positions;
-    for (const auto &[pos, _] : prev_cells) {
-        all_positions.insert(pos);
-    }
-    for (const auto &[pos, _] : next_cells) {
-        all_positions.insert(pos);
-    }
+  // Collect all unique positions from both current and next boards
+  std::unordered_set<rawterm::Pos> all_positions;
+  for (const auto &[pos, _] : prev_cells) {
+    all_positions.insert(pos);
+  }
+  for (const auto &[pos, _] : next_cells) {
+    all_positions.insert(pos);
+  }
 
-    std::ostringstream out;
+  std::ostringstream out;
 
-    for (const auto &pos : all_positions) {
-        bool prev_alive = false;
-        bool next_alive = false;
+  for (const auto &pos : all_positions) {
+    bool prev_alive = false;
+    bool next_alive = false;
 
-        auto prev_it = prev_cells.find(pos);
-        if (prev_it != prev_cells.end()) {
-            prev_alive = prev_it->second;
-        }
-
-        auto next_it = next_cells.find(pos);
-        if (next_it != next_cells.end()) {
-            next_alive = next_it->second;
-        }
-
-        // Always redraw if state changed
-        if (prev_alive != next_alive) {
-            out << "\x1B[" << std::to_string(pos.vertical) << ';'
-                << std::to_string(pos.horizontal) << 'H';
-            out << (next_alive ? alive_str : dead_str);
-        }
+    auto prev_it = prev_cells.find(pos);
+    if (prev_it != prev_cells.end()) {
+      prev_alive = prev_it->second;
     }
 
-    std::cout << out.str() << std::flush;
-    return next_cells;
+    auto next_it = next_cells.find(pos);
+    if (next_it != next_cells.end()) {
+      next_alive = next_it->second;
+    }
+
+    // Always redraw if state changed
+    if (prev_alive != next_alive) {
+      out << "\x1B[" << std::to_string(pos.vertical) << ';'
+          << std::to_string(pos.horizontal) << 'H';
+      out << (next_alive ? alive_str : dead_str);
+    }
+  }
+
+  std::cout << out.str() << std::flush;
+  return next_cells;
+}
+
+void game_loop(const std::string &filename) {
+  using namespace std::chrono_literals;
+  board_t current = generate_initial_cells(filename);
+  board_t next = generate_blank_board();
+
+  while (true) {
+    next.clear();
+    compute_next(current, next);
+    current = redraw_board(current, next);
+
+    auto k = rawterm::process_keypress();
+
+    // TODO: u/d arrows to increase/decrease sleep time (runtime speed)
+    if (k.has_value()) {
+      if (k.value() == rawterm::Key('q')) {
+        break;
+      } else if (k.value() == rawterm::Key(' ', rawterm::Mod::Space)) {
+        rawterm::wait_for_input();
+      }
+    }
+
+    std::this_thread::sleep_for(50ms);
+  }
 }
