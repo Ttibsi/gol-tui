@@ -33,5 +33,5 @@ fetchcontent_declare(
 )
 fetchcontent_makeavailable(willow)
 
-add_executable(test_exe tests/test.cpp)
+add_executable(test_exe tests/test.cpp src/game.cpp)
 target_link_libraries(test_exe PUBLIC rawterm willow)
